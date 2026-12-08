@@ -1,0 +1,363 @@
+// ---------------------------------------------------------------
+// ExAhTech (Johannesburg): AI-driven communication platform. Exodus AI, Aheeva contact centre technology and BullTech telecoms in one business.
+// Everything here is SAMPLE data. Client names and figures are made up.
+// Replace the arrays below with your real clients, agents and systems.
+// ---------------------------------------------------------------
+// Sample dates are set relative to today, so the demo never shows "ended" or "overdue" just because time has passed.
+// Replace them with real dates when you connect real data.
+const inDays = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+
+// ---------- Clients ----------
+// contacts = handled this month, sl = service level this month (%),
+// slTarget = contract target (%), containment = share of contacts the AI resolved alone (%),
+// breaches = SLA breaches this month, renewal = contract end date.
+const CLIENTS = [
+  { id: "KOP", name: "Kopano Retail",     sector: "Retail",     contacts: 21400, slTarget: 80, sl: 78, abandon: 3.1, csat: 4.4, containment: 71, renewal: inDays(124), breaches: 2 },
+  { id: "LUM", name: "Lumo Insurance",    sector: "Insurance",  contacts: 14800, slTarget: 85, sl: 79, abandon: 6.8, csat: 4.1, containment: 52, renewal: inDays(34), breaches: 5 },
+  { id: "BCT", name: "BlueCrane Telecom", sector: "Telecoms",   contacts: 38900, slTarget: 80, sl: 82, abandon: 4.2, csat: 4.2, containment: 77, renewal: inDays(215), breaches: 1 },
+  { id: "SAV", name: "Savanna Bank",      sector: "Banking",    contacts: 9600,  slTarget: 90, sl: 91, abandon: 2.0, csat: 4.6, containment: 44, renewal: inDays(65), breaches: 0 },
+  { id: "IKH", name: "Marula Hotels",      sector: "Hospitality", contacts: 7200,  slTarget: 85, sl: 88, abandon: 2.6, csat: 4.5, containment: 38, renewal: inDays(307), breaches: 0 }
+];
+
+const clientName = id => (CLIENTS.find(c => c.id === id) || { name: id }).name;
+
+CLIENTS.forEach(c => {
+  c.aiContacts = Math.round((c.contacts * c.containment) / 100);
+  c.humanContacts = c.contacts - c.aiContacts;
+});
+
+// ---------- Agents ----------
+// type: "ai" | "human"   status: "handling" | "available" | "paused" | "offline"
+// clients = the client queues this agent works on.
+const AGENTS = [
+  { id: "AIA", name: "Aria",      type: "ai",    skill: "Support", clients: ["KOP", "BCT"], channels: ["Voice", "Chat"],      status: "handling",  qa: 92, aht: 3.1, fcr: 81, containment: 74 },
+  { id: "AIB", name: "Bolt",      type: "ai",    skill: "Billing", clients: ["BCT", "LUM"], channels: ["WhatsApp", "Chat"],   status: "handling",  qa: 89, aht: 2.6, fcr: 78, containment: 69 },
+  { id: "AIC", name: "Cora",      type: "ai",    skill: "Sales",   clients: ["KOP", "SAV"], channels: ["Chat", "WhatsApp"],   status: "available", qa: 90, aht: 3.4, fcr: 76, containment: 63 },
+  { id: "AID", name: "Dexter",    type: "ai",    skill: "Tech",    clients: ["BCT", "IKH"], channels: ["Voice", "Chat"],      status: "handling",  qa: 87, aht: 3.9, fcr: 74, containment: 58 },
+  { id: "HNA", name: "Thandi M.", type: "human", skill: "Support", clients: ["KOP", "BCT"], channels: ["Voice"],              status: "handling",  qa: 94, aht: 6.2, fcr: 88 },
+  { id: "HNB", name: "Pieter V.", type: "human", skill: "Billing", clients: ["LUM", "BCT"], channels: ["Voice", "Chat"],      status: "handling",  qa: 91, aht: 7.0, fcr: 85 },
+  { id: "HNC", name: "Lerato N.", type: "human", skill: "Sales",   clients: ["KOP", "SAV"], channels: ["Voice", "WhatsApp"],  status: "available", qa: 96, aht: 5.4, fcr: 90 },
+  { id: "HND", name: "Sipho K.",  type: "human", skill: "Tech",    clients: ["BCT", "IKH"], channels: ["Voice", "Chat"],      status: "paused",    qa: 88, aht: 8.1, fcr: 83 },
+  { id: "HNE", name: "Ayanda R.", type: "human", skill: "Tech",    clients: ["BCT"],        channels: ["Voice"],              status: "handling",  qa: 90, aht: 7.6, fcr: 84 },
+  { id: "HNF", name: "Nomsa D.",  type: "human", skill: "Support", clients: ["LUM", "IKH"], channels: ["Voice", "Chat"],      status: "handling",  qa: 93, aht: 6.5, fcr: 87 },
+  { id: "HNG", name: "Johan B.",  type: "human", skill: "Billing", clients: ["SAV", "LUM"], channels: ["Voice"],              status: "available", qa: 95, aht: 6.9, fcr: 89 },
+  { id: "HNH", name: "Zanele P.", type: "human", skill: "Support", clients: ["KOP", "IKH"], channels: ["Chat", "WhatsApp"],   status: "handling",  qa: 92, aht: 5.9, fcr: 86 },
+  { id: "HNI", name: "Tshepo M.", type: "human", skill: "Sales",   clients: ["SAV", "KOP"], channels: ["Voice"],              status: "handling",  qa: 89, aht: 5.7, fcr: 82 },
+  { id: "HNJ", name: "Fatima S.", type: "human", skill: "Billing", clients: ["LUM", "SAV"], channels: ["Voice", "Email"],     status: "paused",    qa: 91, aht: 7.3, fcr: 85 },
+  { id: "HNK", name: "Kabelo L.", type: "human", skill: "Support", clients: ["BCT", "LUM"], channels: ["Voice"],              status: "available", qa: 87, aht: 6.8, fcr: 81 },
+  { id: "HNL", name: "Naledi T.", type: "human", skill: "Support", clients: ["IKH", "KOP"], channels: ["Voice", "Chat"],      status: "offline",   qa: 90, aht: 6.4, fcr: 84 }
+];
+
+// AI agent monitoring. esc = handover rate (%), conf = average answer confidence (%),
+// flagged = answers flagged for review today, latency = seconds to answer, uptime = last 30 days (%).
+const AI_STATS = {
+  AIA: { esc: 19, conf: 88, flagged: 3, latency: 1.2, uptime: 99.9 },
+  AIB: { esc: 24, conf: 84, flagged: 5, latency: 1.4, uptime: 99.8 },
+  AIC: { esc: 28, conf: 82, flagged: 2, latency: 1.1, uptime: 99.9 },
+  AID: { esc: 33, conf: 79, flagged: 4, latency: 1.8, uptime: 99.5 }
+};
+
+// Escalations: AI conversations waiting for a person. waitSec = seconds waited so far.
+const ESCALATIONS = [
+  { id: "E-2084", from: "Bolt",   client: "LUM", channel: "Chat",     skill: "Billing", reason: "Disputed debit order",                waitSec: 246 },
+  { id: "E-2087", from: "Bolt",   client: "LUM", channel: "WhatsApp", skill: "Billing", reason: "Refund above the AI approval limit",  waitSec: 211 },
+  { id: "E-2085", from: "Dexter", client: "IKH", channel: "Voice",    skill: "Tech",    reason: "Caller needs identity verification",  waitSec: 152 },
+  { id: "E-2086", from: "Aria",   client: "BCT", channel: "Voice",    skill: "Support", reason: "Customer asked for a supervisor",     waitSec: 94 },
+  { id: "E-2088", from: "Cora",   client: "SAV", channel: "Chat",     skill: "Sales",   reason: "Complex contract question",           waitSec: 38 }
+];
+
+// Why AI agents hand over to a person this month.
+const ESC_REASONS = [
+  { reason: "Refund or payment above the AI limit", n: 41 },
+  { reason: "Customer asked for a person",          n: 36 },
+  { reason: "Complex or unusual question",          n: 29 },
+  { reason: "Complaint or upset customer",          n: 22 },
+  { reason: "Low AI confidence",                    n: 17 }
+];
+
+// Live queues, one per client. sl = service level today (%).
+const QUEUES = [
+  { client: "KOP", waiting: 3, longestSec: 96,  sl: 80 },
+  { client: "LUM", waiting: 4, longestSec: 201, sl: 71 },
+  { client: "BCT", waiting: 6, longestSec: 124, sl: 83 },
+  { client: "SAV", waiting: 1, longestSec: 35,  sl: 92 },
+  { client: "IKH", waiting: 0, longestSec: 0,   sl: 90 }
+];
+
+// Contacts handled today, by channel.
+const CHANNELS = [
+  { name: "Voice",    n: 1280 },
+  { name: "Chat",     n: 940 },
+  { name: "WhatsApp", n: 612 },
+  { name: "Email",    n: 318 }
+];
+
+// ---------- Quality and compliance ----------
+const COMPLIANCE = {
+  consent: 98.6,        // % of contacts where consent to record and process was captured
+  retention: 100,       // % of recordings kept within the retention policy
+  cardRedaction: 99.2,  // % of card numbers removed from transcripts
+  dsarOpen: 2,          // open data-subject requests under POPIA
+  dsarOverdue: 0,
+  qaDone: 312,          // QA reviews finished this month
+  qaTarget: 400
+};
+
+// ---------- People ----------
+const PEOPLE = {
+  supportStaff: 8,        // supervisors, QA analysts, trainers, tech support
+  attrition: 24,          // annualised, %
+  attritionTarget: 20,
+  absenteeism: 5.8,       // %
+  absenteeismTarget: 4,
+  overtimeHours: 142,     // month to date
+  vacancies: 3,
+  inTraining: 2,          // new hires still ramping up
+  trainingDone: 87        // % of required training complete
+};
+
+const TRAINING_DUE = [
+  { who: "Johan B.",  item: "Card data (PCI-DSS) awareness",   due: inDays(3) },
+  { who: "Naledi T.", item: "Number verification (AuthentiCall)",         due: inDays(4) },
+  { who: "Thandi M.", item: "POPIA refresher",                  due: inDays(8) },
+  { who: "Sipho K.",  item: "Billing system certification",     due: inDays(15) },
+  { who: "Kabelo L.", item: "POPIA refresher",                  due: inDays(22) }
+];
+
+// ---------- Systems ----------
+// The three parts of ExAhTech, as described on exahtech.ai: Exodus AI, Aheeva and BullTech.
+const COMPANIES = {
+  exahtech: { name: "ExAhTech", about: "Company-wide management, clients and Exodus AI" },
+  aheeva:   { name: "Aheeva",   about: "Contact centre technology, 25+ years, used in 23 countries" },
+  bulltech: { name: "BullTech", about: "Telecoms: SBC technology, carrier services, unified communications, CLI intelligence and number verification" }
+};
+
+// The four ExAhTech service lines, as described on exahtech.ai.
+const SERVICE_LINES = [
+  { id: "engage",      name: "Engage",      about: "Aheeva 10 omnichannel, AI voice and digital agents, agent assist, case management" },
+  { id: "communicate", name: "Communicate", about: "BTVoice cloud UC, TeamsCaller for Microsoft Teams, BT SBC voice infrastructure" },
+  { id: "optimize",    name: "Optimize",    about: "Dial IQ, CLI Manager, AuthentiCall, recording, quality monitoring, cost management" },
+  { id: "connect",     name: "Connect",     about: "Numbers, porting, SIP trunking and calling plans on the carrier network" }
+];
+
+// What each client uses beyond Engage (every client is on Engage, see CLIENTS above).
+// A missing line means the client does not buy it.
+//   communicate: seats = active users, minutes = voice minutes this month, mos = call quality (1 to 5)
+//   optimize:    verified = calls verified, blocked = suspected spoofed calls stopped, recorded = % of calls recorded
+//   connect:     channels = SIP channels bought, peak = most used at once, numbers = phone numbers managed,
+//                ports = number-porting requests still open, asr = % of calls answered
+const SERVICE_USAGE = {
+  KOP: {
+    communicate: { seats: 120, minutes: 48200, mos: 4.3 },
+    optimize:    { verified: 18200, blocked: 41,  recorded: 99.1 },
+    connect:     { channels: 60,  peak: 41,  numbers: 35,   ports: 0, asr: 62 }
+  },
+  LUM: {
+    optimize:    { verified: 9400,  blocked: 23,  recorded: 96.2 },
+    connect:     { channels: 40,  peak: 35,  numbers: 22,   ports: 1, asr: 58 }
+  },
+  BCT: {
+    optimize:    { verified: 52000, blocked: 310, recorded: 98.4 },
+    connect:     { channels: 240, peak: 206, numbers: 1200, ports: 2, asr: 66 }
+  },
+  SAV: {
+    communicate: { seats: 85,  minutes: 31500, mos: 4.4 },
+    optimize:    { verified: 14100, blocked: 96,  recorded: 99.6 },
+    connect:     { channels: 30,  peak: 19,  numbers: 18,   ports: 0, asr: 71 }
+  },
+  IKH: {
+    communicate: { seats: 210, minutes: 76800, mos: 3.9 }
+  }
+};
+
+// status: "ok" | "degraded" | "down". line = the service line the product belongs to.
+// owner = which business the product belongs to: "aheeva" or "bulltech". The ExAhTech site does not say who owns every
+// Optimize product, so Dial IQ and recording are placed with Aheeva and the CLI and number tools with BullTech. Change owner to move one.
+const SYSTEMS = [
+  { line: "engage", owner: "aheeva",      name: "Aheeva 10 omnichannel engagement", status: "ok",       uptime: 99.95, latency: "85 ms",  note: "Voice, chat, email and messaging" },
+  { line: "engage", owner: "aheeva",      name: "AI voice and digital agents",      status: "ok",       uptime: 99.8,  latency: "1.4 s",  note: "Average time to answer" },
+  { line: "engage", owner: "aheeva",      name: "Agent assist",                     status: "ok",       uptime: 99.9,  latency: "0.9 s",  note: "" },
+  { line: "engage", owner: "aheeva",      name: "Case management and CRM sync",     status: "degraded", uptime: 98.9,  latency: "n/a",    note: "Lumo Insurance sync is retrying" },
+  { line: "communicate", owner: "bulltech", name: "BTVoice cloud UC",                 status: "ok",       uptime: 99.96, latency: "60 ms",  note: "" },
+  { line: "communicate", owner: "bulltech", name: "TeamsCaller for Microsoft Teams",  status: "ok",       uptime: 99.9,  latency: "75 ms",  note: "" },
+  { line: "communicate", owner: "bulltech", name: "BT SBC voice infrastructure",      status: "ok",       uptime: 99.99, latency: "12 ms",  note: "Session border controllers" },
+  { line: "optimize", owner: "aheeva",    name: "Dial IQ",                          status: "ok",       uptime: 99.9,  latency: "n/a",    note: "" },
+  { line: "optimize", owner: "bulltech",    name: "CLI Manager and mobile CLIs",      status: "ok",       uptime: 99.95, latency: "n/a",    note: "" },
+  { line: "optimize", owner: "bulltech",    name: "AuthentiCall",                     status: "ok",       uptime: 99.9,  latency: "180 ms", note: "Number verification" },
+  { line: "optimize", owner: "aheeva",    name: "Recording and quality monitoring", status: "ok",       uptime: 100,   latency: "n/a",    note: "Retention policy applied" },
+  { line: "connect", owner: "bulltech",     name: "SIP trunking and carrier network", status: "ok",       uptime: 99.97, latency: "42 ms",  note: "Two carriers with automatic failover" },
+  { line: "connect", owner: "bulltech",     name: "Numbers and porting",              status: "degraded", uptime: 99.2,  latency: "n/a",    note: "Two ports delayed at the donor carrier" }
+];
+
+const INCIDENTS = [
+  { id: "INC-311", title: "Number porting delays",                  sev: "warn", client: "BlueCrane Telecom", opened: "2 hours ago", status: "Investigating" },
+  { id: "INC-310", title: "CRM sync failing for policy look-ups",   sev: "bad",  client: "Lumo Insurance",    opened: "5 hours ago", status: "Waiting on client" },
+  { id: "INC-307", title: "Voice quality on one SIP trunk",         sev: "warn", client: "All clients",       opened: "Yesterday",   status: "Resolved" }
+];
+
+// ---------- Deployment and support (the Modular Principle) ----------
+// hosting = where the modules run, support = service wrap, supportEnds = annual support contract end date,
+// modules = what the client has deployed, links = how it connects to their own systems.
+// Support tiers run from partner-led basic support to a fully managed ExAhTech service.
+const DEPLOYMENTS = {
+  KOP: { hosting: "Public cloud",  support: "Fully managed",     supportEnds: inDays(93), modules: ["Aheeva 10", "AI agents", "BTVoice", "TeamsCaller", "Dial IQ", "CLI Manager", "AuthentiCall", "SIP trunking"], links: ["SIP", "WebRTC", "REST API"] },
+  LUM: { hosting: "Private cloud", support: "Partner-led basic", supportEnds: inDays(18), modules: ["Aheeva 10", "AI agents", "AuthentiCall", "Dial IQ", "CLI Manager", "SIP trunking"],           links: ["SIP", "REST API"] },
+  BCT: { hosting: "On premises",   support: "Co-managed",        supportEnds: inDays(185), modules: ["Aheeva 10", "AI agents", "Dial IQ", "CLI Manager", "AuthentiCall", "SIP trunking", "Numbers"], links: ["SIP", "REST API"] },
+  SAV: { hosting: "Private cloud", support: "Fully managed",     supportEnds: inDays(65), modules: ["Aheeva 10", "AI agents", "TeamsCaller", "AuthentiCall", "Dial IQ", "CLI Manager", "SIP trunking"], links: ["SIP", "WebRTC", "REST API"] },
+  IKH: { hosting: "Public cloud",  support: "Partner-led basic", supportEnds: inDays(277), modules: ["Aheeva", "AI agents", "TeamsCaller"],                                           links: ["SIP", "WebRTC"] }
+};
+
+// ---------- Aheeva 10 upgrade ----------
+// state: "live" | "upgrading" | "planned". progress = % of the upgrade done. target = planned go-live date.
+const UPGRADES = {
+  KOP: { state: "live",      since: inDays(-260) },
+  LUM: { state: "upgrading", progress: 60, target: inDays(23) },
+  BCT: { state: "live",      since: inDays(-176) },
+  SAV: { state: "live",      since: inDays(-100) },
+  IKH: { state: "planned",   progress: 0,  target: inDays(80) }
+};
+
+// ---------- Exodus AI: predictions and next best actions ----------
+// score = how well the model is doing (%), change = points against last month, retrained = date of last training.
+const EXODUS_MODELS = [
+  { name: "Next best action",           about: "Recommends the best next step during a contact",     score: 71, measure: "suggestions accepted",      change: 3,  retrained: inDays(-17), clients: 4 },
+  { name: "Contact reason prediction",  about: "Predicts why a customer is getting in touch",        score: 91, measure: "predicted correctly",       change: 1,  retrained: inDays(-30), clients: 5 },
+  { name: "Customer behaviour",         about: "Predicts payment, churn and repeat-contact risk",    score: 78, measure: "predicted correctly",       change: -4, retrained: inDays(-89), clients: 3 },
+  { name: "Escalation advice",          about: "Decides if a contact should go to a person",         score: 86, measure: "agreed with by supervisors", change: 2,  retrained: inDays(-25), clients: 5 }
+];
+const EXODUS_TODAY = { suggestions: 12480, accepted: 8860, handleTimeChange: -0.7 }; // handle time change in minutes
+const EXODUS_ACCEPT = { KOP: 74, LUM: 63, BCT: 72, SAV: 78, IKH: 58 };               // % of next best actions accepted, by client
+
+// ---------- Product deep dives ----------
+// Dial IQ campaigns. abandon = % of answered calls the dialer could not connect to an agent.
+const DIALIQ = [
+  { name: "Delivery follow-ups", client: "KOP", dialled: 5400, answer: 46, contact: 33, abandon: 1.6 },
+  { name: "Premium reminders",   client: "LUM", dialled: 3800, answer: 41, contact: 29, abandon: 3.4 },
+  { name: "Win-back offers",     client: "BCT", dialled: 9200, answer: 38, contact: 24, abandon: 2.4 },
+  { name: "Bill reminders",      client: "BCT", dialled: 7600, answer: 52, contact: 39, abandon: 1.9 },
+  { name: "Card activation",     client: "SAV", dialled: 2100, answer: 58, contact: 47, abandon: 0.9 }
+];
+
+// CLI Manager: the phone numbers shown to customers. flagged = numbers currently labelled as spam-likely.
+const CLI_POOLS = [
+  { client: "KOP", numbers: 35,   flagged: 1,  score: 91, rotated: 4 },
+  { client: "LUM", numbers: 22,   flagged: 3,  score: 74, rotated: 9 },
+  { client: "BCT", numbers: 1200, flagged: 38, score: 86, rotated: 61 },
+  { client: "SAV", numbers: 18,   flagged: 0,  score: 96, rotated: 0 }
+];
+
+// AuthentiCall: success = % of verifications that completed, ms = average time to verify.
+const AUTHENTICALL = {
+  KOP: { success: 97.8, ms: 210 },
+  LUM: { success: 96.1, ms: 340 },
+  BCT: { success: 98.9, ms: 160 },
+  SAV: { success: 99.2, ms: 180 }
+};
+
+// TeamsCaller (Microsoft Teams calling). activeToday = users who made or took a call today, failed = % of calls that failed.
+const TEAMSCALLER = {
+  KOP: { activeToday: 98,  failed: 0.8 },
+  SAV: { activeToday: 71,  failed: 0.5 },
+  IKH: { activeToday: 164, failed: 2.6 }
+};
+
+// ---------- Regions and time zones ----------
+// ExAhTech serves customers across Africa, Europe, the Americas and Asia.
+const REGIONS = ["Africa", "Europe", "North America", "South America", "Asia"];
+
+// Where each client is. hours = local business hours [open, close] in 24-hour time,
+// days = days the client is open (1 = Monday to 7 = Sunday). tz = IANA time zone name.
+const LOCATIONS = {
+  KOP: { country: "South Africa",   region: "Africa",        city: "Johannesburg", tz: "Africa/Johannesburg", hours: [8, 18],  days: [1, 2, 3, 4, 5, 6] },
+  LUM: { country: "United Kingdom", region: "Europe",        city: "London",       tz: "Europe/London",       hours: [8, 18],  days: [1, 2, 3, 4, 5] },
+  BCT: { country: "Kenya",          region: "Africa",        city: "Nairobi",      tz: "Africa/Nairobi",      hours: [8, 20],  days: [1, 2, 3, 4, 5, 6, 7] },
+  SAV: { country: "Brazil",         region: "South America", city: "Sao Paulo",    tz: "America/Sao_Paulo",   hours: [8, 18],  days: [1, 2, 3, 4, 5] },
+  IKH: { country: "Singapore",      region: "Asia",          city: "Singapore",    tz: "Asia/Singapore",      hours: [9, 21],  days: [1, 2, 3, 4, 5, 6, 7] }
+};
+
+// The hours the Johannesburg contact centre is staffed (SAST). This matches the Intervals view.
+const HOME_HOURS = [8, 20];
+
+// ---------- Chart history ----------
+const DAYS = 14;
+// ExAhTech brand colours: orange and lime green, with darker and lighter tints so 16 agents stay tellable apart.
+const SERIES = ["#F15519", "#6AA10A", "#C2500A", "#8CC63F", "#3F6B08", "#F59E5B", "#2F3A1F", "#B8860B",
+                "#E04E0B", "#A3C93A", "#7A3E12", "#6B8E23", "#FFB066", "#4F5B3A", "#D97706", "#9CB86B"];
+const STATUS_BASE = { handling: 7, available: 5, paused: 2, offline: 0.5 };
+
+// Deterministic generator so the sample history stays the same on reload.
+function rng(seed) {
+  let h = 2166136261;
+  for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  if (h === 0) h = 1;
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
+}
+
+AGENTS.forEach((a, i) => {
+  const r = rng(a.id);
+  a.color = SERIES[i % SERIES.length];
+  a.history = Array.from({ length: DAYS }, (_, d) => {
+    if (a.status === "offline" && d < DAYS - 3) return Math.round(r() * 2);
+    const trend = 0.8 + (d / (DAYS - 1)) * 0.4;
+    return Math.max(0, Math.round(STATUS_BASE[a.status] * trend * (0.55 + r() * 0.9)));
+  });
+  a.today = a.history[DAYS - 1];
+  a.total = a.history.reduce((s, v) => s + v, 0);
+  a.score = Math.round(a.qa);
+});
+
+// ---------- Workforce (WFM) sample data. Browser-only, no server needed. ----------
+const TIMEZONE = "Africa/Johannesburg"; // SAST, UTC+2
+// The last interval that has actual numbers. It follows the real time in Johannesburg. The first interval starts at 08:00,
+// so before 08:00 there are none (-1) and after 20:00 all 48 are done.
+const NOW_INTERVAL = (() => {
+  const [h, m] = new Date().toLocaleTimeString("en-GB", { timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).split(":").map(Number);
+  return Math.max(-1, Math.min(47, Math.floor((h + m / 60 - 8) * 4)));
+})();
+
+// Human agents: [shift start hour, shift end hour, contracted hours per week]
+const SHIFT_BY_ID = {
+  HNA: [8, 16, 40], HNB: [9, 17, 42], HNC: [10, 18, 40], HND: [8, 16, 42],
+  HNE: [12, 20, 45], HNF: [8, 16, 40], HNG: [9, 17, 40], HNH: [10, 18, 40],
+  HNI: [12, 20, 42], HNJ: [11, 19, 40], HNK: [8, 16, 45], HNL: [15, 20, 40]
+};
+
+AGENTS.forEach(a => {
+  const r = rng(a.id + "wfm");
+  if (a.type === "human") {
+    const [start, end, hours] = SHIFT_BY_ID[a.id];
+    a.shift = [start, end];
+    a.contracted = hours;
+    a.adherence = 88 + Math.round(r() * 10);
+    a.occupancy = 66 + Math.round(r() * 18);
+    a.shrinkage = 12 + Math.round(r() * 10);
+  } else {
+    a.shift = null;
+    a.contracted = null;
+    a.adherence = null;
+    a.occupancy = 70 + Math.round(r() * 15);
+    a.shrinkage = null;
+  }
+});
+
+function gauss(x, mean, spread) { return Math.exp(-((x - mean) ** 2) / (2 * spread * spread)); }
+
+// Builds 48 fifteen-minute intervals from 08:00 to 20:00 SAST.
+function buildIntervals() {
+  const r = rng("intervals");
+  return Array.from({ length: 48 }, (_, i) => {
+    const hour = 8 + i / 4;
+    const time = `${String(Math.floor(hour)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`;
+    const forecast = Math.round(20 + 40 * gauss(hour, 11, 1.8) + 30 * gauss(hour, 15, 1.5));
+    const scheduled = AGENTS.filter(a => a.shift && hour >= a.shift[0] && hour < a.shift[1]).length;
+    const required = Math.ceil((forecast * 0.3 * 5.5) / 15 / 0.85); // human staff needed, assuming AI handles about 70%
+    const past = i <= NOW_INTERVAL;
+    return {
+      time, forecast, required, scheduled,
+      actual: past ? Math.round(forecast * (0.88 + r() * 0.24)) : null,
+      loggedIn: past ? Math.max(0, scheduled - (r() < 0.25 ? 1 : 0)) : null
+    };
+  });
+}
+
+let INTERVALS = buildIntervals();

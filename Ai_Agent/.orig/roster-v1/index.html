@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roster · Contact Centre Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="menu">
+  <div class="menu-row">
+    <div class="brand">
+      <h1>Roster</h1>
+      <p>Live view of AI and human agents, queues and escalations</p>
+    </div>
+    <div class="avail" aria-live="polite">
+      <div class="avail-count" id="availCount">0</div>
+      <div class="avail-text">
+        <strong>agents available</strong>
+        <span id="availBreak"></span>
+        <div class="split" id="split" role="img" aria-label="Agent status split"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="seg" role="group" aria-label="Views">
+      <button type="button" data-view="live" aria-pressed="true">Live supervisor</button>
+      <button type="button" data-view="perf" aria-pressed="false">Performance</button>
+      <button type="button" data-view="wfm" aria-pressed="false">Intervals</button>
+      <button type="button" data-view="roster" aria-pressed="false">Agents</button>
+    </div>
+    <span class="stamp" id="stamp"></span>
+    <div class="tools" id="rosterTools" hidden>
+      <label class="field-label" for="statusSelect">Status</label>
+      <select class="select" id="statusSelect" aria-label="Filter agents by status">
+        <option value="all">All statuses</option>
+        <option value="handling">Handling</option>
+        <option value="available">Available</option>
+        <option value="paused">Paused</option>
+        <option value="offline">Offline</option>
+      </select>
+      <label class="field-label" for="typeSelect">Type</label>
+      <select class="select" id="typeSelect" aria-label="Filter agents by type">
+        <option value="all">AI and human</option>
+        <option value="ai">AI agents</option>
+        <option value="human">Human agents</option>
+      </select>
+      <input class="search" id="search" type="search" placeholder="Search agents, skills or channels" aria-label="Search agents">
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- Live supervisor view (default) -->
+  <section id="view-live" aria-label="Live supervisor view">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid live">
+      <div class="panel">
+        <h2>Escalations waiting for a person</h2>
+        <p class="sub">AI agents hand these over. Oldest first.</p>
+        <ul class="esc" id="escalations"></ul>
+      </div>
+      <div class="panel">
+        <h2>Contacts by channel</h2>
+        <p class="sub">Today, across all skills.</p>
+        <ul class="rank" id="channels"></ul>
+      </div>
+    </div>
+
+    <div class="panel block">
+      <h2>Queues by skill</h2>
+      <p class="sub">Waiting contacts and service level for each skill group.</p>
+      <div class="qhead" aria-hidden="true"><span>Skill</span><span>Waiting</span><span>Longest wait</span><span>Service level</span><span>Staffed</span></div>
+      <ul class="qlist" id="queues"></ul>
+    </div>
+
+    <div class="grid bottom-2">
+      <div class="panel">
+        <h2>Contacts per day</h2>
+        <p class="sub">Last 14 days. Choose agents to compare.</p>
+        <div class="chips" id="chips" role="group" aria-label="Choose agents to chart"></div>
+        <svg class="chart" id="lineChart" width="820" height="360" viewBox="0 0 820 360" role="img" aria-label="Line chart of daily contacts per agent"></svg>
+      </div>
+      <div class="panel">
+        <h2>Share of contacts</h2>
+        <p class="sub">Contacts handled by each agent over 14 days.</p>
+        <div class="donut-wrap">
+          <svg class="donut" id="donut" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Donut chart of share of contacts handled"></svg>
+          <ul class="legend" id="legend"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Performance view -->
+  <section id="view-perf" aria-label="Performance overview" hidden>
+    <div class="grid bottom-2">
+      <div class="panel">
+        <h2>Quality scores</h2>
+        <p class="sub">Average QA score from reviewed contacts. AI and human agents in one ranking.</p>
+        <ul class="rank" id="qa"></ul>
+      </div>
+      <div class="panel">
+        <h2>Agents at a glance</h2>
+        <p class="sub">Current status across the team.</p>
+        <ul class="rank" id="glance"></ul>
+      </div>
+    </div>
+    <p class="notes">Figures are sample data. AI containment is the share of contacts an AI agent resolved without a person. First-contact resolution is the share of contacts solved in one interaction.</p>
+  </section>
+
+  <!-- Agents view -->
+  <section id="view-roster" hidden>
+    <div class="roster-panel">
+      <div class="head" aria-hidden="true">
+        <div>Agent</div>
+        <div>Status</div>
+        <div>Skill and channels</div>
+        <div>Today</div>
+      </div>
+      <div id="roster" aria-label="Agent roster"></div>
+      <p class="none" id="none" hidden>No agents match those filters.</p>
+    </div>
+  </section>
+  <!-- Intervals view: workforce management, runs in the browser -->
+  <section id="view-wfm" aria-label="Interval and staffing view" hidden>
+    <div class="wfm-bar">
+      <p class="sub" id="wfmSource"></p>
+      <div class="wfm-actions">
+        <label class="btn">Import CSV<input type="file" id="csvFile" accept=".csv,text/csv" hidden></label>
+        <button type="button" class="btn ghost" id="csvTemplate">Download template</button>
+        <button type="button" class="btn ghost" id="resetData">Reset to sample</button>
+      </div>
+    </div>
+    <p class="msg" id="importMsg" role="status" hidden></p>
+    <div class="kpis" id="wfmKpis"></div>
+    <div class="panel block">
+      <h2>Forecast against actual</h2>
+      <p class="sub">Contacts per 15-minute interval. The gap between the lines is the forecast error.</p>
+      <svg class="chart" id="forecastChart" width="820" height="360" viewBox="0 0 820 360" role="img" aria-label="Forecast against actual contacts per interval"></svg>
+    </div>
+    <div class="panel block">
+      <h2>Staffing: required, scheduled and logged in</h2>
+      <p class="sub">Human agents per interval. Logged in below required means the service target is at risk.</p>
+      <svg class="chart" id="staffChart" width="820" height="360" viewBox="0 0 820 360" role="img" aria-label="Required, scheduled and logged-in staff per interval"></svg>
+    </div>
+    <div class="panel block">
+      <h2>Short-staffed intervals</h2>
+      <p class="sub">Past intervals where logged-in agents fell below the number required.</p>
+      <div id="gaps"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Sample data is shown. Connect your own agents, queues and contacts in data.js.</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="wfm.js"></script>
+</body>
+</html>

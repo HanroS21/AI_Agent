@@ -1,0 +1,33 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "ExAhTech dashboard API (MongoDB)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "build:web": "npm --prefix ../angular-app run build",
+    "intervals": "node generate-intervals.js",
+    "seed:users": "node seed-users.js",
+    "create-user": "node create-user.js",
+    "test": "node --test test/security.test.js test/notify.test.js",
+    "reset-2fa": "node reset-2fa.js",
+    "backup": "node backup.js",
+    "restore": "node restore.js",
+    "make-cert": "node make-cert.js",
+    "start:http": "node -e \"process.env.TLS='off';require('./server.js')\"",
+    "mongo:users": "node secure-mongo-users.js",
+    "force-password-change": "node force-password-change.js",
+    "forget-first-passwords": "node forget-first-passwords.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1",
+    "nodemailer": "^10.6.2",
+    "qrcode": "^1.5.4"
+  }
+}

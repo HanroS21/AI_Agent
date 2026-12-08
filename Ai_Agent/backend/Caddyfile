@@ -1,0 +1,8 @@
+# A real HTTPS setup for a server, using Caddy (https://caddyserver.com). Caddy gets and renews a trusted certificate by itself.
+# 1. Point a domain name (for example dashboard.example.com) at the server and open ports 80 and 443.
+# 2. Replace the name below, then run: caddy run --config Caddyfile
+# 3. In backend/.env set TLS=off (Caddy handles HTTPS) and HSTS=1 (browsers then insist on HTTPS). The backend must stay on 127.0.0.1.
+dashboard.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
